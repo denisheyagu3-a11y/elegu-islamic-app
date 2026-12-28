@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elegu Islamic School</title>
+<style>
+body{font-family:Arial;background:#eef6f0;padding:20px;text-align:center}
+.box{background:white;padding:25px;border-radius:16px;max-width:450px;margin:auto}
+h1{color:#087f3f}
+button{background:#087f3f;color:white;border:0;padding:15px 25px;border-radius:10px;font-size:18px;width:100%}
+#msg{margin-top:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Elegu Islamic School</h1>
+<p>Supabase connection test</p>
+<button onclick="saveTest()">Save Test</button>
+<div id="msg">Ready</div>
+</div>
+<script>
+const URL_="https://zllihfcxrzlhjaznglef.supabase.co";
+const KEY="sb_publishable_DoJ4aAfP8uiiO4-q7nkqAA_0NFjAQB4";
+async function saveTest(){
+document.getElementById("msg").innerText="Saving...";
+try{
+let r=await fetch(URL_+"/rest/v1/app_data",{
+method:"POST",
+headers:{
+"apikey":KEY,
+"Authorization":"Bearer "+KEY,
+"Content-Type":"application/json",
+"Prefer":"resolution=merge-duplicates,return=representation"
+},
+body:JSON.stringify({key:"test",value:{message:"Hello from Elegu",time:new Date().toISOString()}})
+});
+let t=await r.text();
+document.getElementById("msg").innerText=r.ok?"SUCCESS: Saved to Supabase!":"ERROR "+r.status+": "+t;
+}catch(e){
+document.getElementById("msg").innerText="ERROR: "+e.message;
+}
+}
+</script>
+</body>
+</html>
