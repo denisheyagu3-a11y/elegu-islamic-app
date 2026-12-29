@@ -4,42 +4,122 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elegu Islamic School</title>
 <style>
-body{font-family:Arial;background:#eef6f0;padding:20px;text-align:center}
-.box{background:white;padding:25px;border-radius:16px;max-width:450px;margin:auto}
-h1{color:#087f3f}
-button{background:#087f3f;color:white;border:0;padding:15px 25px;border-radius:10px;font-size:18px;width:100%}
-#msg{margin-top:20px;font-weight:bold;word-break:break-word}
+body{font-family:Arial;background:#eef6f0;margin:0;padding:15px}
+.box{background:white;padding:20px;border-radius:16px;max-width:600px;margin:auto}
+h1{color:#087f3f;text-align:center;margin:5px}
+h2{color:#087f3f}
+input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
+button{background:#087f3f;color:white;border:0;padding:14px;border-radius:10px;font-size:16px;width:100%;margin:6px 0}
+.small{width:auto;padding:10px 14px}
+.red{background:#c0392b}
+.gold{background:#b8860b}
+.card{border:1px solid #ddd;border-radius:12px;padding:15px;margin:12px 0}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+#msg{text-align:center;font-weight:bold;color:#087f3f}
+.total{background:#e8f5e9;padding:15px;border-radius:12px;font-weight:bold;line-height:1.8}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>Elegu Islamic School</h1>
-<p>Supabase connection test</p>
-<button onclick="saveTest()">Save Test</button>
-<div id="msg">Ready</div>
+<p id="msg">Loading...</p>
+<div class="total" id="totals"></div>
+
+<h2>Add Learner</h2>
+<input id="name" placeholder="Learner name">
+<select id="cls">
+<option>Baby Class</option><option>Middle Class</option><option>Top Class</option>
+<option>P.1</option><option>P.2</option><option>P.3</option><option>P.4</option>
+<option>P.5</option><option>P.6</option><option>P.7</option>
+</select>
+<input id="fee" type="number" placeholder="Total fees e.g. 240000">
+<button onclick="addLearner()">Add Learner</button>
+
+<h2>Learners</h2>
+<input id="search" placeholder="Search name or class" oninput="render()">
+<div id="list"></div>
 </div>
+
 <script>
 const URL_="https://zllihfcxrzlhjaznglef.supabase.co";
 const KEY="sb_publishable_DoJ4aAfP8uiiO4-q7nkqAA_0NFjAQB4";
-async function saveTest(){
-document.getElementById("msg").innerText="Saving...";
+let learners=[];
+
+function money(n){return Number(n||0).toLocaleString()+" UGX"}
+function paid(l){return l.payments.reduce((s,p)=>s+Number(p.amt),0)}
+
+async function load(){
 try{
+let r=await fetch(URL_+"/rest/v1/app_data?id=eq.main&select=data",{headers:{"apikey":KEY,"Authorization":"Bearer "+KEY}});
+let j=await r.json();
+if(j.length&&j[0].data&&j[0].data.learners)learners=j[0].data.learners;
+document.getElementById("msg").innerText="Ready";
+render();
+}catch(e){document.getElementById("msg").innerText="Load error: "+e.message}
+}
+
+async function save(){
+document.getElementById("msg").innerText="Saving...";
 let r=await fetch(URL_+"/rest/v1/app_data",{
 method:"POST",
-headers:{
-"apikey":KEY,
-"Authorization":"Bearer "+KEY,
-"Content-Type":"application/json",
-"Prefer":"resolution=merge-duplicates,return=representation"
-},
-body:JSON.stringify({id:"test",data:{message:"Hello from Elegu",time:new Date().toISOString()}})
+headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},
+body:JSON.stringify({id:"main",data:{learners:learners}})
 });
-let t=await r.text();
-document.getElementById("msg").innerText=r.ok?"SUCCESS: Saved to Supabase!":"ERROR "+r.status+": "+t;
-}catch(e){
-document.getElementById("msg").innerText="ERROR: "+e.message;
+document.getElementById("msg").innerText=r.ok?"Saved ✓":"Save error "+r.status;
+render();
 }
+
+function addLearner(){
+let name=document.getElementById("name").value.trim();
+let cls=document.getElementById("cls").value;
+let fee=Number(document.getElementById("fee").value);
+if(!name||!fee){alert("Enter name and total fees");return}
+learners.push({id:Date.now(),name:name,cls:cls,fee:fee,payments:[]});
+document.getElementById("name").value="";
+document.getElementById("fee").value="";
+save();
 }
+
+function pay(id){
+let amt=Number(document.getElementById("pay"+id).value);
+if(!amt){alert("Enter payment amount");return}
+let l=learners.find(x=>x.id==id);
+l.payments.push({amt:amt,date:new Date().toLocaleDateString()});
+save();
+}
+
+function removeLearner(id){
+if(!confirm("Delete this learner?"))return;
+learners=learners.filter(x=>x.id!=id);
+save();
+}
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let totalFees=learners.reduce((s,l)=>s+Number(l.fee),0);
+let totalPaid=learners.reduce((s,l)=>s+paid(l),0);
+document.getElementById("totals").innerHTML=
+"Learners: "+learners.length+"<br>Total fees: "+money(totalFees)+
+"<br>Collected: "+money(totalPaid)+"<br>Balance: "+money(totalFees-totalPaid);
+
+document.getElementById("list").innerHTML=learners
+.filter(l=>(l.name+" "+l.cls).toLowerCase().includes(q))
+.map(l=>`
+<div class="card">
+<b>${l.name}</b> - ${l.cls}<br>
+Fees: ${money(l.fee)}<br>
+Paid: ${money(paid(l))}<br>
+<b>Balance: ${money(l.fee-paid(l))}</b>
+<div class="row">
+<input id="pay${l.id}" type="number" placeholder="Payment amount">
+<button class="small gold" onclick="pay(${l.id})">Pay</button>
+</div>
+<small>${l.payments.map(p=>p.date+": "+money(p.amt)).join("<br>")}</small><br>
+<button class="small red" onclick="removeLearner(${l.id})">Delete</button>
+</div>`).join("")||"<p>No learners yet.</p>";
+}
+load();
 </script>
 </body>
 </html>
