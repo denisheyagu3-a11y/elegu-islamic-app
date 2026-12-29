@@ -8,7 +8,7 @@ body{font-family:Arial;background:#eef6f0;padding:20px;text-align:center}
 .box{background:white;padding:25px;border-radius:16px;max-width:450px;margin:auto}
 h1{color:#087f3f}
 button{background:#087f3f;color:white;border:0;padding:15px 25px;border-radius:10px;font-size:18px;width:100%}
-#msg{margin-top:20px;font-weight:bold}
+#msg{margin-top:20px;font-weight:bold;word-break:break-word}
 </style>
 </head>
 <body>
@@ -32,7 +32,7 @@ headers:{
 "Content-Type":"application/json",
 "Prefer":"resolution=merge-duplicates,return=representation"
 },
-body:JSON.stringify({key:"test",value:{message:"Hello from Elegu",time:new Date().toISOString()}})
+body:JSON.stringify({id:"test",data:{message:"Hello from Elegu",time:new Date().toISOString()}})
 });
 let t=await r.text();
 document.getElementById("msg").innerText=r.ok?"SUCCESS: Saved to Supabase!":"ERROR "+r.status+": "+t;
