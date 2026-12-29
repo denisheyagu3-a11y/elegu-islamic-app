@@ -23,6 +23,8 @@ a.wa{background:#25D366}a.call{background:#2563eb}a.sms{background:#555}
 table{border-collapse:collapse;font-size:13px;min-width:640px;width:100%}
 th{background:#064e2b;color:#fff;padding:9px;border:1px solid #999;text-align:left;white-space:nowrap}
 td{padding:8px;border:1px solid #999;white-space:nowrap}tr:nth-child(even) td{background:#f0fdf4}
+.photo{width:52px;height:52px;object-fit:cover;border-radius:50%;border:2px solid #16a34a}
+.noPhoto{width:52px;height:52px;border-radius:50%;background:#dcfce7;text-align:center;line-height:52px;font-size:28px}
 .section{display:none}#app{display:none}.hide{display:none}
 .markRow{display:flex;gap:10px;align-items:center;margin:8px 0}.markRow label{flex:1;font-weight:bold}.markRow input{width:90px;text-align:center;font-weight:bold}
 .checkRow{display:flex;gap:10px;align-items:center;background:#f0fdf4;padding:12px;border-radius:12px;margin:8px 0}.checkRow input{width:24px;height:24px}
@@ -69,6 +71,7 @@ td{padding:8px;border:1px solid #999;white-space:nowrap}tr:nth-child(even) td{ba
 <button onclick="downloadList('Learners List')">⬇️ Download with Logo (Word)</button><div id="list"></div></div>
 
 <div id="sec-add" class="box section"><button class="grey" onclick="home()">⬅️ Back</button><h3>📝 Register Learner</h3>
+<label><b>Learner Photo</b></label><input id="lphoto" type="file" accept="image/*">
 <input id="lname" placeholder="Learner name"><select id="lclass" onchange="regFees()"></select><select id="ltheology"></select>
 <select id="ltype" onchange="regFees()"><option>New</option><option>Continuing</option></select>
 <select id="lboard" onchange="regFees()"><option>Day</option><option>Boarding</option></select>
@@ -121,19 +124,24 @@ td{padding:8px;border:1px solid #999;white-space:nowrap}tr:nth-child(even) td{ba
 <div id="sec-promote" class="box section"><button class="grey" onclick="home()">⬅️ Back</button><h3>⬆️ Promotion</h3>
 <p>Tick = Promote. Untick = Repeat.</p><div id="promoteList"></div><button onclick="promote()">Promote Selected</button></div>
 
-<div id="sec-staff" class="box section"><button class="grey" onclick="home()">⬅️ Back</button>
-<input id="staffName" placeholder="Staff name"><select id="staffRole"><option>Headteacher</option><option>DOS</option><option>Head of Theology</option><option>Class Teacher</option><option>Theology Teacher</option><option>Bursar</option><option>Admin</option><option>Other Staff</option></select>
-<input id="staffPhone" placeholder="Phone"><button onclick="addStaff()">Enroll Staff</button><div id="staffList"></div><hr>
+<div id="sec-staff" class="box section"><button class="grey" onclick="home()">⬅️ Back</button><h3>👥 Staff Enrollment</h3>
+<label><b>Staff Photo</b></label><input id="staffPhoto" type="file" accept="image/*">
+<input id="staffName" placeholder="Staff name"><select id="staffGender"><option>Male</option><option>Female</option></select>
+<select id="staffRole"><option>Headteacher</option><option>DOS</option><option>Head of Theology</option><option>Class Teacher</option><option>Theology Teacher</option><option>Bursar</option><option>Admin</option><option>Other Staff</option></select>
+<select id="staffClass"><option value="">Class (if teacher)</option></select>
+<input id="staffPhone" placeholder="Phone"><button onclick="addStaff()">Enroll Staff</button>
+<div id="staffSummary" class="item"></div><div id="staffList"></div><hr><h3>💰 Payroll</h3>
 <input id="payName" placeholder="Staff name"><input id="payMonth" placeholder="Month"><input id="payAmount" type="number" placeholder="Salary">
+<select id="payStatus"><option>Not Paid</option><option>Paid</option></select>
 <button onclick="addPayroll()">Add Payroll</button><div id="payrollList"></div></div>
 
 <div id="sec-settings" class="box section"><button class="grey" onclick="home()">⬅️ Back</button><h3>⚙️ Settings</h3>
-<div id="schoolSettings"><h4>🏫 School Information + Logo - Headteacher</h4>
+<div id="schoolSettings"><h4>🏫 School Information + Logo</h4>
 <input id="setName" placeholder="School name"><input id="setMotto" placeholder="Motto">
 <input id="setAddress" placeholder="Address"><input id="setPhone" placeholder="Phone"><input id="setWebsite" placeholder="Website">
 <button onclick="saveSchool()">Save School Information</button>
 <input id="logoFile" type="file" accept="image/*"><button onclick="saveLogo()">Save Logo</button></div>
-<h4>📱 Payment Numbers - Admin / Headteacher / Bursar</h4>
+<h4>📱 Payment Numbers</h4>
 <input id="mtnNumber" placeholder="MTN number"><input id="mtnName" placeholder="MTN name">
 <input id="airtelNumber" placeholder="Airtel number"><input id="airtelName" placeholder="Airtel name">
 <button onclick="savePayNumbers()">Save Payment Numbers</button></div>
@@ -156,9 +164,8 @@ const SUBJECTS={Nursery:["Language Development 1","Number Concept","Health Habit
 Lower:["English Language","Mathematics","Literacy A (SCI)","Literacy B (SST)","Reading","Writing","Religious Education"],
 Upper:["English Language","Mathematics","Science","Social Studies","Religious Education"],
 Theology:["Quran","Fiqh","Islamic Education","Arabic Language"]};
-const T={
-Admin:[["learners","👥","Learners"],["add","📝","Register"],["admissions","✅","Admissions"],["marks","📊","Marks"],["marksheet","📋","Marksheet"],["report","🎓","Reports"],["fees","💰","Fees"],["defaulters","⚠️","Defaulters"],["notices","📢","Notices"],["staffchat","👥","Staff Chat"],["chat","💬","Parent Chat"],["settings","⚙️","Settings"],["downloads","⬇️","Downloads"]],
-Headteacher:[["learners","👥","Learners"],["add","📝","Register"],["admissions","✅","Admissions"],["staff","👥","Staff + Payroll"],["marksheet","📋","Marksheet"],["report","🎓","Reports"],["fees","💰","Fees"],["defaulters","⚠️","Defaulters"],["notices","📢","Notices"],["staffchat","👥","Staff Chat"],["headchat","💬","My Chats"],["settings","⚙️","Settings"],["downloads","⬇️","Downloads"]],
+const ALL=[["learners","👥","Learners"],["add","📝","Register"],["admissions","✅","Admissions"],["staff","👥","Staff + Payroll"],["marks","📊","Marks"],["marksheet","📋","Marksheet"],["report","🎓","Reports"],["fees","💰","Fees"],["defaulters","⚠️","Defaulters"],["homework","📚","Homework"],["chat","💬","Parent Chat"],["headchat","💬","Headteacher Chat"],["staffchat","👥","Staff Chat"],["notices","📢","Notices"],["promote","⬆️","Promotion"],["settings","⚙️","Settings"],["downloads","⬇️","Downloads"]];
+const T={Admin:ALL,Headteacher:ALL,
 DOS:[["learners","👥","Learners"],["add","📝","Register"],["marks","📊","Marks"],["marksheet","📋","Marksheet"],["report","🎓","Reports"],["homework","📚","Homework"],["notices","📢","Notices"],["staffchat","👥","Staff Chat"],["downloads","⬇️","Downloads"]],
 "Head of Theology":[["learners","👥","Learners"],["marks","📊","Theology Marks"],["marksheet","📋","Marksheet"],["report","🎓","Reports"],["notices","📢","Notices"],["staffchat","👥","Staff Chat"],["downloads","⬇️","Downloads"]],
 "Class Teacher":[["add","📝","Register"],["marks","📊","Enter Marks"],["marksheet","📋","Marksheet"],["report","🎓","Report Card"],["learners","👥","Class List"],["chat","💬","Chat Parent"],["staffchat","👥","Staff Chat"],["notices","📢","Notices"],["downloads","⬇️","Downloads"],["homework","📚","Upload Homework"],["promote","⬆️","Promotion"]],
@@ -173,19 +180,27 @@ DB.payNumbers=DB.payNumbers||{};
 DB.school=DB.school||{name:"ELEGU ISLAMIC NURSERY AND PRIMARY SCHOOL",motto:"FAITH AND DILIGENCY",address:"P.O.BOX 361603 GULU CITY (U)",phone:"0776809775",website:"WWW.elegu-islamic-nursery-and-primary-school.org"};
 DB.logo=DB.logo||"";
 const $=id=>document.getElementById(id),val=id=>$(id).value.trim(),money=n=>Number(n||0).toLocaleString();
+function isSuper(){return["Admin","Headteacher"].includes(myRole)}
 function section(c){return["Baby","Middle","Top"].includes(c)?"Nursery":["P.1","P.2","P.3"].includes(c)?"Lower":"Upper"}
 function calc(cls,type,board,meal){let s=section(cls),u=s=="Nursery"?FEES.uniformNursery:s=="Lower"?FEES.uniformLower:FEES.uniformUpper,t;
 if(board=="Boarding"){if(s=="Nursery")return 0;t=s=="Lower"?FEES.lowerBoarding:FEES.upperBoarding}
 else t=s=="Nursery"?(meal=="With Meal"?FEES.nurseryMeal:FEES.nurseryNoMeal):s=="Lower"?(meal=="With Meal"?FEES.lowerMeal:FEES.lowerNoMeal):(meal=="With Meal"?FEES.upperMeal:FEES.upperNoMeal);
 return type=="Continuing"?t-u:t}
 CLASSES.forEach(c=>{["filterClass","lclass","aclass","pclass","markClass","hwClass","chatClass"].forEach(id=>$(id).innerHTML+=`<option>${c}</option>`)});
-[...CLASSES,...THEO.slice(1)].forEach(c=>$("myClass").innerHTML+=`<option>${c}</option>`);
+[...CLASSES,...THEO.slice(1)].forEach(c=>{$("myClass").innerHTML+=`<option>${c}</option>`;staffClass.innerHTML+=`<option>${c}</option>`});
 THEO.forEach(c=>{atheology.innerHTML+=`<option>${c}</option>`;ltheology.innerHTML+=`<option>${c}</option>`});
 function schoolHead(title){let s=DB.school;return `<div class="schoolHead">${DB.logo?`<img src="${DB.logo}">`:`<div style="font-size:44px">🕌</div>`}
 <h2>${s.name}</h2><p><b>${s.motto}</b></p><p>${s.address} | ${s.phone}</p><p>${s.website}</p>
 <h3>${title}</h3><p>Date: ${new Date().toLocaleDateString()} ${myClass?"| Class: "+myClass:""}</p></div>`}
 function tableHTML(title,heads,rows){return schoolHead(title)+`<div class="tableWrap"><table><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr>
 ${rows.map(r=>`<tr>${r.map(c=>`<td>${c??""}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${heads.length}">No records</td></tr>`}</table></div>`}
+function photoCell(src){return src?`<img class="photo" src="${src}">`:`<div class="noPhoto">👤</div>`}
+function contactBtns(phone){if(!phone)return"";return `<a class="call" href="tel:${phone}">📞 Call</a><a class="sms" href="sms:${phone}">💬 SMS</a><a class="wa" target="_blank" href="https://wa.me/${wa(phone)}">WhatsApp</a>`}
+function readPhoto(file,cb){if(!file)return cb("");
+let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{
+let c=document.createElement("canvas"),scale=Math.min(1,220/Math.max(img.width,img.height));
+c.width=img.width*scale;c.height=img.height*scale;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+cb(c.toDataURL("image/jpeg",.8))};img.src=r.result};r.readAsDataURL(file)}
 feesTable.innerHTML=`<table><tr><th>Class</th><th>Category</th><th>With Meal</th><th>Without Meal</th><th>Boarding</th></tr>`+
 [["Baby, Middle, Top","Baby"],["P.1-P.3","P.1"],["P.4-P.7","P.4"]].map(g=>["New","Continuing"].map(t=>
 `<tr><td>${g[0]}</td><td>${t}</td><td>${money(calc(g[1],t,"Day","With Meal"))}</td><td>${money(calc(g[1],t,"Day","Without Meal"))}</td><td>${section(g[1])=="Nursery"?"No Boarding":money(calc(g[1],t,"Boarding",""))}</td></tr>`).join("")).join("")+"</table>";
@@ -205,15 +220,12 @@ function applySchool(){let s=DB.school;schoolNameTop.innerText=s.name;schoolMott
 schoolInfoTop.innerText=[s.address,s.phone,s.website].join(" | ");
 logoTop.innerHTML=DB.logo?`<img src="${DB.logo}">`:"🕌";feesHead.innerHTML=schoolHead("FEES STRUCTURE");
 setName.value=s.name;setMotto.value=s.motto;setAddress.value=s.address;setPhone.value=s.phone;setWebsite.value=s.website}
-function saveSchool(){if(myRole!="Headteacher")return alert("Headteacher only");
+function saveSchool(){if(!isSuper())return alert("Admin / Headteacher only");
 DB.school={name:val("setName"),motto:val("setMotto"),address:val("setAddress"),phone:val("setPhone"),website:val("setWebsite")};
 save();applySchool();render();alert("Saved ✓")}
-function saveLogo(){if(myRole!="Headteacher")return alert("Headteacher only");
+function saveLogo(){if(!isSuper())return alert("Admin / Headteacher only");
 let f=logoFile.files[0];if(!f)return alert("Select logo photo");
-let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{
-let c=document.createElement("canvas"),scale=Math.min(1,300/Math.max(img.width,img.height));
-c.width=img.width*scale;c.height=img.height*scale;let x=c.getContext("2d");x.fillStyle="white";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-DB.logo=c.toDataURL("image/jpeg",.85);save();applySchool();render();alert("Logo saved ✓")};img.src=r.result};r.readAsDataURL(f)}
+readPhoto(f,src=>{DB.logo=src;save();applySchool();render();alert("Logo saved ✓")})}
 function admFees(){afees.innerText=money(calc(val("aclass"),val("atype"),val("aboard"),val("ameal")))+" UGX"}
 function regFees(){lfees.innerText=money(calc(val("lclass"),val("ltype"),val("lboard"),val("lmeal")))+" UGX"}
 admFees();regFees();applySchool();
@@ -232,8 +244,8 @@ tiles.innerHTML=T[myRole].map(t=>`<button class="tile" onclick="show('${t[0]}')"
 if(myRole=="Class Teacher"){lclass.value=myClass;lclass.disabled=true;markClass.value=myClass;markClass.disabled=true;hwClass.value=myClass;hwClass.disabled=true;chatClass.value=myClass;chatClass.disabled=true}
 if(isTeacher()){regFeesBox.style.display="none";lprev.style.display="none";filterClass.style.display="none"}
 if(["Parents","Student"].includes(myRole)){hwForm.style.display="none";noticeForm.style.display="none"}
-schoolSettings.style.display=myRole=="Headteacher"?"block":"none";
-headThreadBox.style.display=myRole=="Headteacher"?"block":"none";
+schoolSettings.style.display=isSuper()?"block":"none";
+headThreadBox.style.display=isSuper()?"block":"none";
 mtnNumber.value=DB.payNumbers.mtnNumber||"";mtnName.value=DB.payNumbers.mtnName||"";
 airtelNumber.value=DB.payNumbers.airtelNumber||"";airtelName.value=DB.payNumbers.airtelName||"";
 applySchool();updateSubjects();render()}
@@ -241,15 +253,17 @@ function home(){document.querySelectorAll(".section").forEach(s=>s.style.display
 function show(n){$("home").style.display="none";document.querySelectorAll(".section").forEach(s=>s.style.display="none");$("sec-"+n).style.display="block";render()}
 function addLearner(){if(!val("lname"))return alert("Enter name");let cls=myRole=="Class Teacher"?myClass:val("lclass");
 let total=calc(cls,val("ltype"),val("lboard"),val("lmeal"));if(!total)return alert("No boarding for Nursery");
-DB.learners.push({id:Date.now(),name:val("lname"),cls,theology:val("ltheology"),type:val("ltype"),board:val("lboard"),meal:val("lmeal"),total,prevBalance:+val("lprev")||0,paid:0,parent:val("lparent"),phone:val("lphone"),payments:[]});
-save();saved.innerText="Saved ✓";lname.value="";render()}
+let data={id:Date.now(),name:val("lname"),cls,theology:val("ltheology"),type:val("ltype"),board:val("lboard"),meal:val("lmeal"),total,prevBalance:+val("lprev")||0,paid:0,parent:val("lparent"),phone:val("lphone"),payments:[]};
+readPhoto(lphoto.files[0],src=>{data.photo=src;DB.learners.push(data);save();saved.innerText="Saved ✓";lname.value="";lphoto.value="";render()})}
 function pay(id){let a=+prompt("Payment amount");if(!a)return;let x=DB.learners.find(y=>y.id==id);x.paid=+x.paid+a;save();render()}
 function approve(id){let a=DB.admissions.find(x=>x.id==id);DB.learners.push({...a,paid:0,payments:[]});DB.admissions=DB.admissions.filter(x=>x.id!=id);save();render()}
 function confirmClaim(id){let c=DB.claims.find(x=>x.id==id);let x=DB.learners.find(y=>wa(y.phone)==wa(c.phone));
 if(x)x.paid=+x.paid+c.amount;DB.claims=DB.claims.filter(y=>y.id!=id);save();render();alert(x?"Confirmed ✓":"Learner not found")}
 function savePayNumbers(){if(!["Admin","Headteacher","Bursar"].includes(myRole))return alert("Not allowed");
 DB.payNumbers={mtnNumber:val("mtnNumber"),mtnName:val("mtnName"),airtelNumber:val("airtelNumber"),airtelName:val("airtelName")};save();render();alert("Saved ✓")}
-function subjects(){return myRole=="Theology Teacher"||myRole=="Head of Theology"?SUBJECTS.Theology:SUBJECTS[section(val("markClass")||"P.1")]}
+function subjects(){let base=SUBJECTS[section(val("markClass")||"P.1")];
+if(myRole=="Theology Teacher"||myRole=="Head of Theology")return SUBJECTS.Theology;
+if(isSuper())return[...base,...SUBJECTS.Theology];return base}
 function updateSubjects(){subject.innerHTML=subjects().map(s=>`<option>${s}</option>`).join("");renderMarks()}
 function renderMarks(){let a=myRole=="Theology Teacher"?DB.learners.filter(x=>x.theology==myClass):DB.learners.filter(x=>x.cls==(myRole=="Class Teacher"?myClass:val("markClass")));
 markInputs.innerHTML=a.map(x=>`<div class="markRow"><label>${x.name}</label><input class="mi" data-id="${x.id}" type="number" placeholder="/100"></div>`).join("")||"No learners"}
@@ -260,71 +274,90 @@ function addHomework(){DB.homework.push({cls:myRole=="Class Teacher"?myClass:val
 function postChat(){if(val("chatMsg"))DB.chat.push({cls:val("chatClass"),name:myName,role:myRole,text:val("chatMsg")});chatMsg.value="";save();render()}
 function postStaffChat(){if(!STAFF.includes(myRole))return alert("Staff only");if(val("staffChatMsg"))DB.staffChat.push({name:myName,role:myRole,text:val("staffChatMsg")});staffChatMsg.value="";save();render()}
 function myThread(){return myPhone||myRole+"-"+myName}
-function postHeadChat(){if(!val("headChatMsg"))return;let thread=myRole=="Headteacher"?val("headThread"):myThread();if(!thread)return alert("Select person");
+function postHeadChat(){if(!val("headChatMsg"))return;let thread=isSuper()?val("headThread"):myThread();if(!thread)return alert("Select person");
 DB.headChat.push({thread,name:myName,role:myRole,text:val("headChatMsg")});headChatMsg.value="";save();render()}
 function postNotice(){if(!STAFF.includes(myRole))return;DB.notices.push({audience:val("noticeAudience"),text:val("noticeText"),by:myName,role:myRole});noticeText.value="";save();render()}
 function nextClass(c){let i=CLASSES.indexOf(c);return i<0||i==CLASSES.length-1?"Graduated":CLASSES[i+1]}
 function nextTheo(c){let i=THEO.indexOf(c);return i<=0?"None":i==THEO.length-1?"Completed":THEO[i+1]}
 function promote(){let n=0;document.querySelectorAll(".promoteCheck").forEach(ch=>{if(!ch.checked)return;let x=DB.learners.find(y=>y.id==ch.dataset.id);
-if(myRole=="Class Teacher"){x.prevBalance=balance(x)>0?balance(x):0;x.paid=0;x.cls=nextClass(x.cls);x.total=x.cls=="Graduated"?0:calc(x.cls,"Continuing",x.board||"Day",x.meal||"With Meal")}
-if(myRole=="Theology Teacher")x.theology=nextTheo(x.theology);n++});save();render();alert(n+" promoted ✓")}
-function addStaff(){if(myRole!="Headteacher")return alert("Headteacher only");DB.staff.push({name:val("staffName"),role:val("staffRole"),phone:val("staffPhone")});save();render()}
-function addPayroll(){if(myRole!="Headteacher")return alert("Headteacher only");DB.payroll.push({name:val("payName"),month:val("payMonth"),amount:+val("payAmount")});save();render()}
+if(myRole=="Theology Teacher")x.theology=nextTheo(x.theology);
+else{x.prevBalance=balance(x)>0?balance(x):0;x.paid=0;x.cls=nextClass(x.cls);x.total=x.cls=="Graduated"?0:calc(x.cls,"Continuing",x.board||"Day",x.meal||"With Meal");
+if(isSuper())x.theology=nextTheo(x.theology)}n++});save();render();alert(n+" promoted ✓")}
+function addStaff(){if(!isSuper())return alert("Admin / Headteacher only");if(!val("staffName"))return alert("Enter staff name");
+let data={name:val("staffName"),gender:val("staffGender"),role:val("staffRole"),cls:val("staffClass"),phone:val("staffPhone")};
+readPhoto(staffPhoto.files[0],src=>{data.photo=src;DB.staff.push(data);save();staffName.value="";staffPhoto.value="";render();alert("Staff saved ✓")})}
+function addPayroll(){if(!isSuper())return alert("Admin / Headteacher only");
+DB.payroll.push({name:val("payName"),month:val("payMonth"),amount:+val("payAmount"),status:val("payStatus")});save();render()}
 function showReport(){let x=DB.learners.find(y=>y.id==val("reportLearner"));if(!x)return;
 let ms=DB.marks.filter(m=>m.id==x.id),total=ms.reduce((s,m)=>s+m.mark,0);
-report.innerHTML=schoolHead("REPORT CARD")+`<p><b>Name:</b> ${x.name} <b>Class:</b> ${x.cls} <b>Theology:</b> ${x.theology||"None"}</p>
+report.innerHTML=schoolHead("REPORT CARD")+`<div style="text-align:center">${photoCell(x.photo)}</div><p><b>Name:</b> ${x.name} <b>Class:</b> ${x.cls} <b>Theology:</b> ${x.theology||"None"}</p>
 <div class="tableWrap"><table><tr><th>Subject</th><th>Mark</th></tr>${ms.map(m=>`<tr><td>${m.subject}</td><td>${m.mark}</td></tr>`).join("")}
 <tr><td><b>TOTAL</b></td><td><b>${total}</b></td></tr></table></div>`}
 function downloadList(title){let html="";
 if(title=="Learners List")html=list.innerHTML;else if(title=="Marksheet")html=sheet.innerHTML;
 else if(title=="Fees List")html=feesList.innerHTML;else html=defList.innerHTML;
-let full=`<html><head><meta charset="utf-8"><style>body{font-family:Arial}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:7px}th{background:#064e2b;color:white}.schoolHead{text-align:center}</style></head><body>${html}</body></html>`;
+let full=`<html><head><meta charset="utf-8"><style>body{font-family:Arial}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:7px}th{background:#064e2b;color:white}.schoolHead{text-align:center}.photo{width:52px;height:52px;object-fit:cover;border-radius:50%}</style></head><body>${html}</body></html>`;
 let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff",full],{type:"application/msword"}));a.download=title+".doc";a.click()}
 function noticeHTML(aud){return DB.notices.filter(x=>x.audience==aud).slice().reverse().map(x=>`<div class="item"><b>${x.by} (${x.role}):</b> ${x.text}</div>`).join("")||"No notices"}
 function render(){let p=DB.payNumbers;
 payNumbers.innerHTML=`<b>Pay to:</b><br>${p.mtnNumber?"MTN: "+p.mtnNumber+" ("+(p.mtnName||"")+")<br>":""}${p.airtelNumber?"Airtel: "+p.airtelNumber+" ("+(p.airtelName||"")+")":""}${!p.mtnNumber&&!p.airtelNumber?"Payment numbers not added yet":""}`;
 generalNotices.innerHTML=noticeHTML("General");
 let a=visible(),paid=a.reduce((s,x)=>s+ +x.paid,0),bal=a.reduce((s,x)=>s+balance(x),0);
-summary.innerHTML=canFees()?`<div class="card"><b>${a.length}</b>Learners</div><div class="card"><b>${money(paid)}</b>Collected</div><div class="card"><b>${money(bal)}</b>Balance</div><div class="card"><b>${myClass||myRole}</b>Class / Role</div>`
+summary.innerHTML=canFees()?`<div class="card"><b>${a.length}</b>Learners</div><div class="card"><b>${money(paid)}</b>Collected</div><div class="card"><b>${money(bal)}</b>Balance</div><div class="card"><b>${DB.staff.length}</b>Staff</div>`
 :`<div class="card"><b>${a.length}</b>Learners</div><div class="card"><b>${myClass||myRole}</b>Class / Role</div>`;
 homeNotices.innerHTML=noticeHTML("General")+(STAFF.includes(myRole)?"<h4>Staff Only</h4>"+noticeHTML("Staff Only"):"");
 let canPay=["Admin","Headteacher","Bursar"].includes(myRole);
-list.innerHTML=tableHTML("LEARNERS LIST / CLASS LIST",
-canFees()?["No","Name","Class","Theology","Category","Parent","Phone","Previous Balance","This Term","Paid","Balance","Action"]:
-["No","Name","Class","Theology","Category","Parent","Phone","Action"],
-a.map((x,i)=>{let base=[i+1,x.name,x.cls,x.theology||"None",`${x.type||""} ${x.board||""} ${x.meal||""}`,x.parent||"",x.phone||""];
-let action=isTeacher()&&x.phone?`<a class="call" href="tel:${x.phone}">📞 Call</a><a class="wa" target="_blank" href="https://wa.me/${wa(x.phone)}">WhatsApp</a>`:"";
-return canFees()?[...base,money(x.prevBalance||0),money(x.total),money(x.paid),money(balance(x)),canPay?`<button class="smallBtn" onclick="pay(${x.id})">Pay</button>`:""]:[...base,action]}));
-feesList.innerHTML=tableHTML("FEES LIST",["No","Name","Class","Previous Balance","This Term","Total to Pay","Paid","Balance","Parent","Phone"],
-a.map((x,i)=>[i+1,x.name,x.cls,money(x.prevBalance||0),money(x.total),money(totalDue(x)),money(x.paid),money(balance(x)),x.parent||"",x.phone||""]));
+if(myRole=="Bursar"){
+list.innerHTML=tableHTML("LEARNERS LIST - BURSAR",
+["No","Name","Class","Theology","Category","Parent","Phone","Previous Balance","Total","Amount Paid","Balance","Action"],
+a.map((x,i)=>[i+1,x.name,x.cls,x.theology||"None",`${x.type||""} ${x.board||""} ${x.meal||""}`,x.parent||"",x.phone||"",
+money(x.prevBalance||0),money(totalDue(x)),money(x.paid),money(balance(x)),
+`<button class="smallBtn" onclick="pay(${x.id})">Pay</button>`]));
+}else if(isSuper()||myRole=="Parents"){
+list.innerHTML=tableHTML("LEARNERS LIST / CLASS LIST - ALL",
+["No","Photo","Name","Class","Theology","Category","Parent","Phone","Previous Balance","This Term","Total","Amount Paid","Balance","Contact","Action"],
+a.map((x,i)=>[i+1,photoCell(x.photo),x.name,x.cls,x.theology||"None",`${x.type||""} ${x.board||""} ${x.meal||""}`,x.parent||"",x.phone||"",
+money(x.prevBalance||0),money(x.total),money(totalDue(x)),money(x.paid),money(balance(x)),contactBtns(x.phone),
+canPay?`<button class="smallBtn" onclick="pay(${x.id})">Pay</button>`:""]));
+}else{
+list.innerHTML=tableHTML("CLASS LIST",
+["No","Photo","Name","Class","Theology","Category","Parent","Phone","Contact"],
+a.map((x,i)=>[i+1,photoCell(x.photo),x.name,x.cls,x.theology||"None",`${x.type||""} ${x.board||""} ${x.meal||""}`,x.parent||"",x.phone||"",contactBtns(x.phone)]));
+}
+feesList.innerHTML=tableHTML("FEES LIST",["No","Name","Class","Category","Previous Balance","This Term","Total to Pay","Amount Paid","Balance","Parent","Phone"],
+a.map((x,i)=>[i+1,x.name,x.cls,`${x.type||""} ${x.board||""} ${x.meal||""}`,money(x.prevBalance||0),money(x.total),money(totalDue(x)),money(x.paid),money(balance(x)),x.parent||"",x.phone||""]));
 claimsList.innerHTML=tableHTML("PAYMENTS TO CONFIRM",["No","Child","Class","Purpose","Amount","Method","Transaction ID","Phone","Action"],
 DB.claims.map((c,i)=>[i+1,c.child,c.cls,c.purpose,money(c.amount),c.method,c.txn,c.phone,canPay?`<button class="smallBtn" onclick="confirmClaim(${c.id})">Confirm</button>`:""]));
 defList.innerHTML=tableHTML("DEFAULTERS LIST - WEEKLY REMINDER",["No","Name","Class","Previous Balance","This Term","Paid","Balance","Parent","Phone","Reminder"],
 a.filter(x=>balance(x)>0).map((x,i)=>{let msg=encodeURIComponent(`Assalamu alaikum ${x.parent||"Parent"}, weekly reminder from ${DB.school.name}. Balance for ${x.name} (${x.cls}) is ${money(balance(x))} UGX. Please pay.`);
 return[i+1,x.name,x.cls,money(x.prevBalance||0),money(x.total),money(x.paid),money(balance(x)),x.parent||"",x.phone||"",
-x.phone?`<a class="wa" target="_blank" href="https://wa.me/${wa(x.phone)}?text=${msg}">WhatsApp</a><a class="sms" href="sms:${x.phone}?&body=${msg}">SMS</a>`:""]}));
-admList.innerHTML=tableHTML("ADMISSIONS",["No","Name","Class","Theology","Category","Fees","Parent","Phone","Action"],
-DB.admissions.map((x,i)=>[i+1,x.name,x.cls,x.theology,`${x.type} ${x.board} ${x.meal}`,money(x.total),x.parent,x.phone,
+x.phone?`<a class="call" href="tel:${x.phone}">📞 Call</a><a class="wa" target="_blank" href="https://wa.me/${wa(x.phone)}?text=${msg}">WhatsApp</a><a class="sms" href="sms:${x.phone}?&body=${msg}">SMS</a>`:""]}));
+admList.innerHTML=tableHTML("ADMISSIONS",["No","Name","Class","Theology","Category","Fees","Parent","Phone","Contact","Action"],
+DB.admissions.map((x,i)=>[i+1,x.name,x.cls,x.theology,`${x.type} ${x.board} ${x.meal}`,money(x.total),x.parent,x.phone,contactBtns(x.phone),
 ["Admin","Headteacher","Bursar"].includes(myRole)?`<button class="smallBtn" onclick="approve(${x.id})">Admit</button>`:""]));
 reportLearner.innerHTML=a.map(x=>`<option value="${x.id}">${x.name} (${x.cls})</option>`).join("");
 let subs=[...new Set(DB.marks.map(m=>m.subject))];
 let sorted=a.map(x=>({x,total:DB.marks.filter(m=>m.id==x.id).reduce((s,m)=>s+m.mark,0)})).sort((p,q)=>q.total-p.total);
-sheet.innerHTML=tableHTML("MARKSHEET",["No","Name","Class",...subs,"Total","Position"],
-sorted.map((o,i)=>[i+1,o.x.name,o.x.cls,...subs.map(sub=>{let m=DB.marks.filter(m=>m.id==o.x.id&&m.subject==sub).pop();return m?m.mark:"-"}),o.total,i+1]));
+sheet.innerHTML=tableHTML("MARKSHEET",["No","Photo","Name","Class",...subs,"Total","Position"],
+sorted.map((o,i)=>[i+1,photoCell(o.x.photo),o.x.name,o.x.cls,...subs.map(sub=>{let m=DB.marks.filter(m=>m.id==o.x.id&&m.subject==sub).pop();return m?m.mark:"-"}),o.total,i+1]));
 let hw=DB.homework;if(myRole=="Class Teacher")hw=hw.filter(x=>x.cls==myClass);
 if(["Parents","Student"].includes(myRole))hw=hw.filter(x=>a.some(y=>y.cls==x.cls));
 hwList.innerHTML=tableHTML("HOMEWORK",["No","Class","Subject","Homework","Due Date","By"],hw.map((x,i)=>[i+1,x.cls,x.subject,x.text,x.due||"",x.by]));
 chatList.innerHTML=DB.chat.filter(x=>x.cls==val("chatClass")).map(x=>`<div class="item"><b>${x.name} (${x.role}):</b> ${x.text}</div>`).join("")||"No messages";
 staffChatList.innerHTML=DB.staffChat.map(x=>`<div class="item"><b>${x.name} (${x.role}):</b> ${x.text}</div>`).join("")||"No staff messages";
-if(myRole=="Headteacher"){let th={};DB.headChat.forEach(x=>{if(x.role!="Headteacher")th[x.thread]=x.name+" ("+x.role+")"});
+if(isSuper()){let th={};DB.headChat.forEach(x=>{if(!["Headteacher","Admin"].includes(x.role))th[x.thread]=x.name+" ("+x.role+")"});
 let old=val("headThread");headThread.innerHTML=Object.entries(th).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")||"<option value=''>No messages</option>";
 if(old&&th[old])headThread.value=old;
 headChatList.innerHTML=DB.headChat.filter(x=>x.thread==val("headThread")).map(x=>`<div class="item"><b>${x.name}:</b> ${x.text}</div>`).join("")||"No messages"}
 else headChatList.innerHTML=DB.headChat.filter(x=>x.thread==myThread()).map(x=>`<div class="item"><b>${x.name}:</b> ${x.text}</div>`).join("")||"No messages";
 genList.innerHTML=noticeHTML("General");staffNoticeList.innerHTML=STAFF.includes(myRole)?noticeHTML("Staff Only"):"Staff only";
-promoteList.innerHTML=a.map(x=>`<label class="checkRow"><input type="checkbox" class="promoteCheck" data-id="${x.id}" checked><span><b>${x.name}</b><br>${myRole=="Theology Teacher"?(x.theology+" → "+nextTheo(x.theology)):(x.cls+" → "+nextClass(x.cls))}</span></label>`).join("")||"No learners";
-staffList.innerHTML=tableHTML("STAFF ENROLLMENT",["No","Name","Role","Phone"],DB.staff.map((x,i)=>[i+1,x.name,x.role,x.phone||""]));
-payrollList.innerHTML=tableHTML("PAYROLL",["No","Name","Month","Amount"],DB.payroll.map((x,i)=>[i+1,x.name,x.month,money(x.amount)]));
+promoteList.innerHTML=a.map(x=>`<label class="checkRow"><input type="checkbox" class="promoteCheck" data-id="${x.id}" checked><span><b>${x.name}</b><br>${myRole=="Theology Teacher"?(x.theology+" → "+nextTheo(x.theology)):(x.cls+" → "+nextClass(x.cls)+(isSuper()?" | "+(x.theology||"None")+" → "+nextTheo(x.theology):""))}</span></label>`).join("")||"No learners";
+let male=DB.staff.filter(x=>x.gender=="Male").length,female=DB.staff.filter(x=>x.gender=="Female").length;
+staffSummary.innerHTML=`<b>Total Staff:</b> ${DB.staff.length} &nbsp; <b>Male:</b> ${male} &nbsp; <b>Female:</b> ${female}`;
+staffList.innerHTML=tableHTML("STAFF LIST",["No","Photo","Name","Gender","Role","Class","Phone","Contact"],
+DB.staff.map((x,i)=>[i+1,photoCell(x.photo),x.name,x.gender||"-",x.role,x.cls||"-",x.phone||"",contactBtns(x.phone)]));
+let payTotal=DB.payroll.reduce((s,x)=>s+ +x.amount,0);
+payrollList.innerHTML=tableHTML("PAYROLL - TOTAL "+money(payTotal),["No","Name","Month","Amount","Status"],DB.payroll.map((x,i)=>[i+1,x.name,x.month,money(x.amount),x.status||"Not Paid"]));
 renderMarks()}
 save();render();
 </script></body></html>
